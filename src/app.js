@@ -5,10 +5,23 @@ import tasksRoutes from "./routes/tasks.routes.js";
 import cookieParser from "cookie-parser";
 import cors from "cors";
 import dotenv from "dotenv";
+import helmet from "helmet";
+import rateLimit from "express-rate-limit";
 
 dotenv.config();
 
 const app = express();
+
+app.set("trust proxy", 1);
+app.use(helmet());
+
+const limiteAuth = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 10,
+  standardHeaders: "draft-8",
+  legacyHeaders: false,
+  message: { message: "Demasiados intentos. Intenta de nuevo en unos minutos." },
+});
 
 app.use(
   cors({
@@ -26,6 +39,8 @@ app.use(
 app.use(morgan("dev")); // muestra un log en la consola con toda la informacion de la peticion
 app.use(express.json()); //
 app.use(cookieParser());
+
+app.use(["/api/login", "/api/register"], limiteAuth);
 
 app.use("/api", authRoutes);
 app.use("/api", tasksRoutes);
