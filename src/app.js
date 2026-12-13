@@ -6,7 +6,7 @@ import cookieParser from "cookie-parser";
 import cors from "cors";
 import dotenv from "dotenv";
 import helmet from "helmet";
-import rateLimit from "express-rate-limit";
+import { rateLimit } from "express-rate-limit";
 
 dotenv.config();
 
@@ -36,7 +36,7 @@ app.use(
     credentials: true,
   })
 );
-app.use(morgan("dev")); // muestra un log en la consola con toda la informacion de la peticion
+if (process.env.NODE_ENV !== "test") app.use(morgan("dev"));
 app.use(express.json()); //
 app.use(cookieParser());
 
