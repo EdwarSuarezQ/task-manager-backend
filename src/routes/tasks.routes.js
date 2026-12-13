@@ -10,8 +10,8 @@ import {
   getAdminNotifications,
   markNotificationAsRead,
 } from "../controllers/tasks.controller.js";
-import { validerSchema } from "../middlewares/validator.middleware.js";
-import { createTaskSchame } from "../schemas/task.schema.js";
+import { validateSchema } from "../middlewares/validator.middleware.js";
+import { createTaskSchema, updateTaskSchema } from "../schemas/task.schema.js";
 
 const router = Router();
 
@@ -22,13 +22,18 @@ router.get("/tasks/:id", authRequired, getTask);
 router.post(
   "/tasks",
   authRequired,
-  validerSchema(createTaskSchame),
+  validateSchema(createTaskSchema),
   createTask
 );
 
 router.delete("/tasks/:id", authRequired, deleteTask);
 
-router.put("/tasks/:id", authRequired, updateTask);
+router.put(
+  "/tasks/:id",
+  authRequired,
+  validateSchema(updateTaskSchema),
+  updateTask
+);
 
 router.get("/notifications", authRequired, getUserNotifications);
 

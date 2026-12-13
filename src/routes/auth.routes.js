@@ -19,7 +19,7 @@ import {
 import { authRequired } from "../middlewares/validateToken.js";
 import { adminRequired } from "../middlewares/adminRequired.js";
 import { superAdminRequired } from "../middlewares/superAdminRequired.js";
-import { validerSchema } from "../middlewares/validator.middleware.js";
+import { validateSchema } from "../middlewares/validator.middleware.js";
 import {
   registerSchema,
   loginSchema,
@@ -30,9 +30,9 @@ import {
 
 const router = Router();
 
-router.post("/register", validerSchema(registerSchema), register);
+router.post("/register", validateSchema(registerSchema), register);
 
-router.post("/login", validerSchema(loginSchema), login);
+router.post("/login", validateSchema(loginSchema), login);
 
 router.post("/logout", logout);
 
@@ -45,21 +45,21 @@ router.post("/refresh-token", authRequired, refreshToken);
 router.put(
   "/profile",
   authRequired,
-  validerSchema(updateProfileSchema),
+  validateSchema(updateProfileSchema),
   updateProfile
 );
 
 router.put(
   "/change-password",
   authRequired,
-  validerSchema(changePasswordSchema),
+  validateSchema(changePasswordSchema),
   changePassword
 );
 
 router.delete(
   "/account",
   authRequired,
-  validerSchema(deleteAccountSchema),
+  validateSchema(deleteAccountSchema),
   deleteAccount
 );
 
@@ -76,7 +76,7 @@ router.put("/users/:id/change-role", superAdminRequired, changeUserRole);
 router.post(
   "/create-admin",
   adminRequired,
-  validerSchema(registerSchema),
+  validateSchema(registerSchema),
   createAdminUser
 );
 
