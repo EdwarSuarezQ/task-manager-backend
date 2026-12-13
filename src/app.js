@@ -40,6 +40,10 @@ app.use(morgan("dev")); // muestra un log en la consola con toda la informacion 
 app.use(express.json()); //
 app.use(cookieParser());
 
+app.get("/api/health", (req, res) => {
+  res.json({ status: "ok" });
+});
+
 app.use(["/api/login", "/api/register"], limiteAuth);
 
 app.use("/api", authRoutes);
