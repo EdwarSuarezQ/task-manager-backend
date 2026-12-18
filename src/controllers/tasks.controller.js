@@ -29,10 +29,15 @@ export const createTask = async (req, res) => {
   }
 };
 
+const CAMPOS_EDITABLES = ["title", "description", "date", "completed"];
+
 export const getTask = async (req, res) => {
   try {
-    const task = await Tasks.findById(req.params.id).populate("user");
-    if (!task) return res.status(404).json({ message: "task not found" });
+    const task = await Tasks.findOne({
+      _id: req.params.id,
+      user: req.user.id,
+    }).populate("user");
+    if (!task) return res.status(404).json({ message: "Task not found" });
     res.json(task);
   } catch (error) {
     return res.status(404).json({ message: "Task not found" });
@@ -41,10 +46,17 @@ export const getTask = async (req, res) => {
 
 export const updateTask = async (req, res) => {
   try {
-    const task = await Tasks.findByIdAndUpdate(req.params.id, req.body, {
-      new: true,
-    });
-    if (!task) return res.status(404).json({ message: "task not found" });
+    const cambios = {};
+    for (const campo of CAMPOS_EDITABLES) {
+      if (req.body[campo] !== undefined) cambios[campo] = req.body[campo];
+    }
+
+    const task = await Tasks.findOneAndUpdate(
+      { _id: req.params.id, user: req.user.id },
+      cambios,
+      { new: true, runValidators: true }
+    );
+    if (!task) return res.status(404).json({ message: "Task not found" });
     res.json(task);
   } catch (error) {
     return res.status(404).json({ message: "Task not found" });
@@ -53,8 +65,11 @@ export const updateTask = async (req, res) => {
 
 export const deleteTask = async (req, res) => {
   try {
-    const task = await Tasks.findByIdAndDelete(req.params.id);
-    if (!task) return res.status(404).json({ message: "task not found" });
+    const task = await Tasks.findOneAndDelete({
+      _id: req.params.id,
+      user: req.user.id,
+    });
+    if (!task) return res.status(404).json({ message: "Task not found" });
     return res.sendStatus(204);
   } catch (error) {
     return res.status(404).json({ message: "Task not found" });
