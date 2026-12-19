@@ -29,10 +29,10 @@ afterAll(async () => {
 });
 
 describe("salud", () => {
-  test("GET /api/health responde ok sin autenticación", async () => {
+  test("GET /api/health responde ok y confirma la base sin autenticación", async () => {
     const res = await request(app).get("/api/health");
     expect(res.status).toBe(200);
-    expect(res.body).toEqual({ status: "ok" });
+    expect(res.body).toEqual({ status: "ok", db: "ok" });
   });
 });
 

@@ -1,4 +1,5 @@
 import express from "express";
+import mongoose from "mongoose";
 import morgan from "morgan";
 import authRoutes from "./routes/auth.routes.js";
 import tasksRoutes from "./routes/tasks.routes.js";
@@ -40,8 +41,13 @@ if (process.env.NODE_ENV !== "test") app.use(morgan("dev"));
 app.use(express.json()); //
 app.use(cookieParser());
 
-app.get("/api/health", (req, res) => {
-  res.json({ status: "ok" });
+app.get("/api/health", async (req, res) => {
+  try {
+    await mongoose.connection.db.admin().ping();
+    res.json({ status: "ok", db: "ok" });
+  } catch {
+    res.status(503).json({ status: "error", db: "sin conexión" });
+  }
 });
 
 app.use(["/api/login", "/api/register"], limiteAuth);
